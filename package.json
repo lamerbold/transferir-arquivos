@@ -1,0 +1,67 @@
+{
+  "name": "transferir-arquivos",
+  "productName": "Transferir Arquivos",
+  "version": "1.2.0",
+  "private": true,
+  "description": "Transfere arquivos entre o computador e o celular pela rede local.",
+  "main": "app/main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test testes/servidor.test.js",
+    "dist": "electron-builder --publish never"
+  },
+  "build": {
+    "appId": "com.transferirarquivos.app",
+    "directories": {
+      "output": "dist",
+      "buildResources": "app/build"
+    },
+    "files": [
+      "app/*.js",
+      "servidor/**/*",
+      "extensao/**/*",
+      "!servidor/instalar.js",
+      "!servidor/host.*",
+      "!servidor/com.*.json",
+      "!extensao/background.js",
+      "!extensao/manifest.json"
+    ],
+    "electronLanguages": [
+      "pt-BR",
+      "pt_BR",
+      "en-US",
+      "en"
+    ],
+    "win": {
+      "target": "nsis"
+    },
+    "nsis": {
+      "artifactName": "Transferir-Arquivos-${version}-windows-${arch}.${ext}"
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "category": "public.app-category.utilities",
+      "artifactName": "Transferir-Arquivos-${version}-macos-${arch}.${ext}",
+      "extendInfo": {
+        "NSLocalNetworkUsageDescription": "Usado para transferir arquivos com o seu celular."
+      }
+    },
+    "linux": {
+      "target": "AppImage",
+      "category": "Utility",
+      "artifactName": "Transferir-Arquivos-${version}-linux-${arch}.${ext}"
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  }
+}

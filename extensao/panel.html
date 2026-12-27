@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src http://127.0.0.1:*">
+  <title>Transferir arquivos</title>
+  <link rel="icon" href="icons/icon48.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <div class="page-head">
+      <div><h1>Transferir arquivos</h1><small id="status" role="status">Ligando…</small></div>
+      <button id="toggle" type="button" class="quiet" disabled>Desligar</button>
+    </div>
+    <p id="error" class="error" role="alert"></p>
+
+    <section id="setup" class="card" hidden>
+      <h2>Falta instalar o servidor</h2>
+      <p>O navegador não permite que uma extensão receba conexões sozinha. Um pequeno programa neste computador faz isso.</p>
+      <p>1. No Windows, abra <code>instalar.cmd</code> com dois cliques. No macOS e no Linux, execute <code>sh instalar.sh</code> no terminal, dentro da pasta do projeto.<br>2. Volte aqui e clique em <b>Ligar</b>.</p>
+      <p class="muted">Se você mudou a pasta de lugar, execute o instalador de novo.</p>
+    </section>
+
+    <div id="app" class="columns" hidden>
+      <div>
+        <section class="card">
+          <h2>Conectar o celular</h2>
+          <p id="noNetwork" class="error" hidden>Este computador não está em nenhuma rede local.</p>
+          <div id="network">
+            <p class="muted">Na mesma rede Wi-Fi, aponte a câmera do celular para o código.</p>
+            <canvas id="qr" class="qr" role="img" aria-label="QR Code para conectar o celular"></canvas>
+            <small>Ou abra no navegador do celular:</small>
+            <p id="url" class="address"></p>
+            <small>e digite o código</small>
+            <p id="pin" class="pin"></p>
+            <button id="newCode" type="button" class="quiet">Gerar novo código</button>
+            <label id="ipLabel" hidden><small>Rede usada</small><select id="ip"></select></label>
+          </div>
+        </section>
+        <section class="card">
+          <h2>Aparelhos</h2>
+          <ul id="devices"></ul>
+          <p id="noDevices" class="muted">Nenhum aparelho conectado.</p>
+        </section>
+      </div>
+      <div>
+        <section class="card">
+          <h2>Enviar para o celular</h2>
+          <button id="drop" type="button" class="drop">Arraste arquivos ou clique para escolher<small>Todos os aparelhos conectados podem baixar</small></button>
+          <input id="fileInput" type="file" multiple hidden>
+          <ul id="uploads"></ul>
+          <ul id="files"></ul>
+        </section>
+        <section class="card">
+          <div class="page-head"><h2>Recebidos do celular</h2><button id="openFolder" type="button" class="quiet">Abrir pasta</button></div>
+          <ul id="received"></ul>
+          <p id="noReceived" class="muted">Os arquivos enviados pelo celular aparecem aqui.</p>
+          <form id="folderForm">
+            <label for="folder"><small>Salvar em</small></label>
+            <div class="row"><input id="folder" type="text" spellcheck="false"><button type="submit" class="quiet">Alterar</button></div>
+            <small id="folderMsg" role="status"></small>
+          </form>
+        </section>
+      </div>
+    </div>
+  </main>
+  <script src="upload.js"></script>
+  <script src="panel.js"></script>
+</body>
+</html>

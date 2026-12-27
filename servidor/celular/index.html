@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Transferir arquivos</title>
+  <link rel="icon" href="/icon.png">
+  <link rel="apple-touch-icon" href="/icon.png">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body class="phone">
+  <main>
+    <div class="page-head"><h1>Transferir arquivos</h1></div>
+    <p id="status" class="muted" role="status">Conectando…</p>
+
+    <form id="pairForm" class="card" hidden>
+      <h2>Conectar ao computador</h2>
+      <p class="muted">Leia o QR Code do painel com a câmera ou digite o código de 6 números que aparece nele.</p>
+      <div class="row">
+        <input id="pin" type="text" inputmode="numeric" autocomplete="off" maxlength="7" aria-label="Código de 6 números" placeholder="000000" required>
+        <button type="submit">Conectar</button>
+      </div>
+      <p id="pairError" class="error" role="alert"></p>
+    </form>
+
+    <div id="connected" hidden>
+      <section class="card">
+        <h2>Enviar para o computador</h2>
+        <button id="pick" type="button" class="drop">Escolher fotos ou arquivos</button>
+        <input id="fileInput" type="file" multiple hidden>
+        <p class="muted" id="keepOpen" hidden>Mantenha esta página aberta e a tela ligada até terminar.</p>
+        <ul id="uploads"></ul>
+      </section>
+      <section class="card">
+        <h2>Baixar do computador</h2>
+        <ul id="files"></ul>
+        <p id="noFiles" class="muted">Nada por aqui ainda. Os arquivos que você adicionar no painel do computador aparecem nesta lista.</p>
+        <small id="saveTip" hidden>Para salvar uma foto na galeria: toque em Abrir, segure a imagem e escolha salvar.</small>
+      </section>
+      <button id="leave" type="button" class="quiet">Desconectar este aparelho</button>
+    </div>
+  </main>
+  <script src="/upload.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
