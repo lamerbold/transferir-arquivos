@@ -49,6 +49,8 @@
         }
       ],
       "category": "public.app-category.utilities",
+      "identity": "-",
+      "hardenedRuntime": false,
       "artifactName": "Transferir-Arquivos-${version}-macos-${arch}.${ext}",
       "extendInfo": {
         "NSLocalNetworkUsageDescription": "Usado para transferir arquivos com o seu celular."

@@ -18,6 +18,26 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run dist
+      - name: Conferir assinatura no macOS
+        if: runner.os == 'macOS'
+        run: |
+          for app in dist/mac*/*.app; do codesign --verify --deep --strict --verbose=2 "$app"; done
+      - name: Abrir o aplicativo e conferir se o servidor responde
+        shell: bash
+        run: |
+          case "$RUNNER_OS" in
+            Windows) "dist/win-unpacked/Transferir Arquivos.exe" & ;;
+            macOS) "dist/mac-arm64/Transferir Arquivos.app/Contents/MacOS/Transferir Arquivos" & ;;
+            Linux)
+              chmod +x dist/*.AppImage
+              xvfb-run -a dist/*.AppImage --appimage-extract-and-run --no-sandbox & ;;
+          esac
+          for i in $(seq 30); do
+            if curl -sf http://127.0.0.1:8730/api/v1/info && curl -sf http://127.0.0.1:8730/ | grep -q 'Transferir arquivos'; then exit 0; fi
+            sleep 1
+          done
+          echo 'O servidor do aplicativo não respondeu.'
+          exit 1
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.os }}
