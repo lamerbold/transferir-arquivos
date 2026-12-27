@@ -3,7 +3,7 @@
 Aplicativo para Windows, macOS e Linux que transfere arquivos entre o PC e o iPhone ou Android. No celular basta o navegador. Os arquivos passam direto pela rede local, sem internet e sem nuvem.
 
 ## Aplicativo
-Não precisa de navegador nem de Node.js no computador. Abra o instalador do seu sistema:
+Não precisa de navegador nem de Node.js no computador. Baixe o instalador do seu sistema na [página de versões](https://github.com/lamerbold/transferir-arquivos/releases/latest) e abra:
 
 - **Windows**: `.exe`. Se o SmartScreen avisar, clique em **Mais informações** e **Executar assim mesmo**. Se o firewall perguntar, permita em **redes privadas**.
 - **macOS**: `.dmg`. Se o sistema bloquear, libere em **Ajustes do Sistema > Privacidade e Segurança > Abrir Mesmo Assim**.
