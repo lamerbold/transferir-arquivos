@@ -1,6 +1,6 @@
 'use strict';
 // Janela do aplicativo. O servidor roda aqui dentro; o painel conversa com ele por IPC.
-const { app, BrowserWindow, Menu, dialog, ipcMain } = require('electron');
+const { app, BrowserWindow, Menu, dialog, ipcMain, session } = require('electron');
 const path = require('node:path');
 const { TransferServer } = require('../servidor/server');
 const { dataDir, downloadsDir } = require('../servidor/paths');
@@ -104,6 +104,7 @@ if (!app.requestSingleInstanceLock()) {
   app.on('will-quit', stop);
   app.whenReady().then(() => {
     if (process.platform !== 'darwin') Menu.setApplicationMenu(null);
+    session.defaultSession.setPermissionRequestHandler((contents, permission, reply) => reply(false));
     createWindow();
   });
 }

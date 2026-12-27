@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Transferir Arquivos na Rede Local",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Transfere arquivos entre o PC e o iPhone ou Android pela rede local, usando o navegador do celular. Sem internet e sem nuvem.",
   "minimum_chrome_version": "116",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAtHHwGhYsNQU8Kw3EvTR6Cl+kBznR58fo0/1byOqAW9DvG728zVEEoFbVFfXiajHuqAx6Q6kR4YGsNYSEkMgEBQpmzGQsxk9bAMcYXbZcK5fqPV3he61kdsdMeSvcISBBpea8sMWuuxWHYv6wohyO+QVXsPGQ/vxvahxCroS69Nc8vewpSbJTtaj/u9+wGEKgJoFYzm9Ntb65StFZleBweFcm3AnLgsnglqfM+uG6miI5bHban/AukVkW79d1EZFiRFmDr7OnREb8dfi4hdtoGGfxr4pfXWQfFNEbTSqoXOaAFMgD9RAjBLJDLsr0g7Gx6MRH0sFmmdy5qzBM2cEcywIDAQAB",

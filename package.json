@@ -1,7 +1,7 @@
 {
   "name": "transferir-arquivos",
   "productName": "Transferir Arquivos",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "private": true,
   "description": "Transfere arquivos entre o computador e o celular pela rede local.",
   "main": "app/main.js",
@@ -60,10 +60,19 @@
       "target": "AppImage",
       "category": "Utility",
       "artifactName": "Transferir-Arquivos-${version}-linux-${arch}.${ext}"
+    },
+    "electronFuses": {
+      "runAsNode": false,
+      "enableNodeOptionsEnvironmentVariable": false,
+      "enableNodeCliInspectArguments": false,
+      "enableEmbeddedAsarIntegrityValidation": true,
+      "onlyLoadAppFromAsar": true,
+      "resetAdHocDarwinSignature": true
     }
   },
   "devDependencies": {
     "electron": "^45.8.2",
     "electron-builder": "^26.18.0"
-  }
+  },
+  "license": "MIT"
 }

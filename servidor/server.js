@@ -20,6 +20,7 @@ const UPLOAD_IDLE_MS = 10 * 60 * 1000;
 const ONLINE_MS = 10 * 1000;
 const PIN_WINDOW_MS = 60 * 1000;
 const PIN_MAX_FAILURES = 10;
+const PIN_LOCK_FAILURES = 30; // depois disso, só com um código novo
 const PART_SUFFIX = '.transferindo';
 
 const STATIC = {
@@ -49,6 +50,16 @@ const sha256 = (text) => crypto.createHash('sha256').update(text).digest('hex');
 const randomKey = (bytes = 24) => crypto.randomBytes(bytes).toString('base64url');
 const newPin = () => String(crypto.randomInt(0, 1_000_000)).padStart(6, '0');
 const safeEqual = (a, b) => crypto.timingSafeEqual(Buffer.from(sha256(a)), Buffer.from(sha256(b)));
+
+// Impede que um site aberto no navegador fale com o servidor (CSRF e DNS rebinding).
+function checkOrigin(req) {
+  const host = req.headers.host ?? '';
+  if (!/^(\d{1,3}(\.\d{1,3}){3}|localhost|[\w-]+\.local)(:\d+)?$/i.test(host)) throw new HttpError(403, 'Endereço não permitido.');
+  const { origin } = req.headers;
+  if (origin && origin !== `http://${host}` && !origin.startsWith('chrome-extension://')) {
+    throw new HttpError(403, 'Origem não permitida.');
+  }
+}
 
 function cleanText(value, max) {
   return typeof value === 'string' ? value.replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, max) : '';
@@ -127,6 +138,7 @@ class TransferServer extends EventEmitter {
 
   renewCode() {
     this.pin = newPin();
+    this.pinTotalFailures = 0;
     this.pairKey = randomKey(16);
   }
 
@@ -143,11 +155,11 @@ class TransferServer extends EventEmitter {
     }
     await fsp.mkdir(this.folder, { recursive: true });
     await this.cleanLeftovers();
-    this.outDir = path.join(this.tempRoot, `transferir-arquivos-${process.pid}`);
-    await fsp.rm(this.outDir, { recursive: true, force: true });
-    await fsp.mkdir(this.outDir, { recursive: true });
+    // Nome imprevisível e acesso só do usuário atual: em alguns sistemas a pasta temporária é de todos.
+    this.outDir = await fsp.mkdtemp(path.join(this.tempRoot, `transferir-arquivos-${process.pid}-`));
 
     this.http = http.createServer((req, res) => this.handle(req, res));
+    this.http.maxConnections = 200;
     this.http.requestTimeout = 0; // envios grandes podem demorar
     this.http.timeout = 120 * 1000; // mas conexão parada é encerrada
     for (let i = 0; ; i++) {
@@ -179,7 +191,7 @@ class TransferServer extends EventEmitter {
   // Remove sobras de execuções interrompidas (queda de energia, processo morto).
   async cleanLeftovers() {
     for (const entry of await fsp.readdir(this.tempRoot).catch(() => [])) {
-      const pid = /^transferir-arquivos-(\d+)$/.exec(entry)?.[1];
+      const pid = /^transferir-arquivos-(\d+)-\w{6}$/.exec(entry)?.[1];
       if (pid && !isAlive(Number(pid))) {
         await fsp.rm(path.join(this.tempRoot, entry), { recursive: true, force: true }).catch(() => {});
       }
@@ -220,6 +232,7 @@ class TransferServer extends EventEmitter {
     res.setHeader('Referrer-Policy', 'no-referrer');
     res.setHeader('Cache-Control', 'no-store');
     try {
+      checkOrigin(req);
       const url = new URL(req.url, 'http://local');
       await this.route(req, res, url);
     } catch (err) {
@@ -261,7 +274,7 @@ class TransferServer extends EventEmitter {
 
     if (m === 'GET' && Object.hasOwn(STATIC, pathname)) return this.sendStatic(res, pathname);
     if (m === 'GET' && pathname === '/api/v1/info') {
-      return this.json(res, 200, { app: 'transferir-arquivos', api: API_VERSION, name: os.hostname() });
+      return this.json(res, 200, { app: 'transferir-arquivos', api: API_VERSION });
     }
     if (m === 'POST' && pathname === '/api/v1/pair') return this.pair(req, res);
 
@@ -323,6 +336,9 @@ class TransferServer extends EventEmitter {
     const body = await this.readJson(req);
     const code = cleanText(body.code, 100).replace(/\s/g, '');
     if (!safeEqual(code, this.pairKey)) {
+      if (this.pinTotalFailures >= PIN_LOCK_FAILURES) {
+        throw new HttpError(429, 'Código bloqueado por excesso de tentativas. Gere um novo no computador ou use o QR Code.');
+      }
       const now = Date.now();
       this.pinFailures = this.pinFailures.filter((t) => now - t < PIN_WINDOW_MS);
       if (this.pinFailures.length >= PIN_MAX_FAILURES) {
@@ -330,6 +346,7 @@ class TransferServer extends EventEmitter {
       }
       if (!safeEqual(code, this.pin)) {
         this.pinFailures.push(now);
+        this.pinTotalFailures++;
         throw new HttpError(403, 'Código incorreto ou vencido.');
       }
     }
@@ -598,7 +615,7 @@ class TransferServer extends EventEmitter {
       address: chosen?.address ?? null,
       url: base ?? null,
       qr: base ? qrMatrix(`${base}/#c=${this.pairKey}`) : null,
-      pin: this.pin,
+      pin: this.pinTotalFailures < PIN_LOCK_FAILURES ? this.pin : null,
       folder: this.folder,
       files: this.listFiles({ admin: true }),
       receiving: [...this.uploads.values()]

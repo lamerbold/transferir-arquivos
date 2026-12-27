@@ -19,7 +19,7 @@ npm install
 npm run dist
 ```
 
-Para gerar os três sem ter os três sistemas, envie esta pasta como raiz de um repositório no GitHub e execute **Actions > Gerar aplicativos**. Para abrir sem empacotar, use `npm start`.
+Para gerar os três sem ter os três sistemas, faça um fork deste repositório e execute **Actions > Gerar aplicativos**. Para abrir sem empacotar, use `npm start`.
 
 ## Extensão do navegador (alternativa)
 Faz o mesmo pelo Brave, Chrome ou Edge. Precisa do [Node.js](https://nodejs.org) 20 ou mais novo.
@@ -53,7 +53,8 @@ No Linux, navegadores instalados por Snap ou Flatpak podem não conseguir inicia
 - Desligue a VPN do PC e do celular.
 
 ## Segurança
-- Só aparelhos que leram o QR Code ou digitaram o código têm acesso, e as tentativas de adivinhar o código são limitadas.
+- Só aparelhos que leram o QR Code ou digitaram o código têm acesso, e o código é bloqueado depois de 30 tentativas erradas.
+- Outros sites abertos no navegador não conseguem usar o servidor.
 - O celular vê apenas os arquivos adicionados no painel, nunca o restante do PC.
 - A conexão é HTTP, **sem criptografia**: quem controla a rede pode ler o que passa. Use em redes de confiança, não em Wi-Fi público.
 
@@ -65,5 +66,8 @@ No Linux, navegadores instalados por Snap ou Flatpak podem não conseguir inicia
 - `testes/`: `node --test testes/servidor.test.js`
 - `API.md`: API para os futuros aplicativos.
 
-## Licença de terceiros
-`servidor/lib/qrcode/` contém o gerador de QR Code de Kazuhiko Arase (MIT), na versão distribuída com o [qrcode-terminal](https://github.com/gtanner/qrcode-terminal) (Apache-2.0, ver `LICENSE`), sem modificações.
+## Licença
+[MIT](LICENSE)
+
+### Terceiros
+`servidor/lib/qrcode/` contém o gerador de QR Code de Kazuhiko Arase (MIT, ver o cabeçalho de `index.js`), na versão distribuída com o [qrcode-terminal](https://github.com/gtanner/qrcode-terminal) (Apache-2.0, ver `LICENSE`), sem modificações.

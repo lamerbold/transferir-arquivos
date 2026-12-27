@@ -51,6 +51,17 @@ test('sem conexão autorizada nada é acessível', async () => {
   assert.equal((await call(null, 'GET', '/../server.js')).status, 401);
 });
 
+test('outros sites não conseguem usar o servidor', async () => {
+  const status = (headers) => new Promise((resolve, reject) => {
+    http.get(`${base}/api/v1/info`, { headers }, (res) => { res.resume(); resolve(res.statusCode); }).on('error', reject);
+  });
+  assert.equal(await status({}), 200);
+  assert.equal(await status({ Origin: base }), 200);
+  assert.equal(await status({ Origin: 'https://site.example' }), 403);
+  assert.equal(await status({ Origin: 'null' }), 403);
+  assert.equal(await status({ Host: 'site.example' }), 403);
+});
+
 test('o token do celular é guardado só como hash', () => {
   assert.ok(!fs.readFileSync(server.stateFile, 'utf8').includes(phone));
 });
@@ -171,4 +182,11 @@ test('tentativas de adivinhar o código são limitadas', async () => {
   assert.equal((await pair(wrong)).status, 429);
   assert.equal((await pair(server.pin)).status, 429);
   assert.equal((await pair(server.pairKey)).status, 201); // o QR Code continua funcionando
+
+  for (let i = 0; i < 20; i++) { server.pinFailures = []; await pair(wrong); }
+  server.pinFailures = [];
+  assert.equal((await pair(server.pin)).status, 429); // bloqueado mesmo depois de esperar
+  assert.equal(server.state().pin, null);
+  server.renewCode();
+  assert.equal((await pair(server.pin)).status, 201);
 });

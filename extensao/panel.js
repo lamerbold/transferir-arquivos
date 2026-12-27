@@ -80,7 +80,8 @@ function render(s) {
   if (s.url) {
     update('qr', s.qr, drawQr);
     $('url').textContent = s.url;
-    $('pin').textContent = s.pin;
+    $('pin').textContent = s.pin ?? 'Bloqueado';
+    $('pinLocked').hidden = Boolean(s.pin);
   }
   update('ip', [s.addresses, s.address], () => {
     $('ip').replaceChildren(...s.addresses.map((a) => element('option', { value: a.address, textContent: `${a.address} (${a.name})` })));

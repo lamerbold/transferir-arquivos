@@ -2,6 +2,8 @@
 
 A página do celular usa esta API, e os aplicativos para Android e iPhone podem usar a mesma. Base: `http://IP:8730` (se a porta estiver ocupada, até 8739). Erros vêm como `{ "error": "mensagem" }`.
 
+O servidor recusa pedidos com `Origin` de outros sites e só atende por IP, `localhost` ou nomes `.local`.
+
 ## Conectar
 O QR Code contém `http://IP:PORTA/#c=CHAVE`. O aplicativo lê o endereço e a chave e chama:
 
@@ -10,7 +12,7 @@ O QR Code contém `http://IP:PORTA/#c=CHAVE`. O aplicativo lê o endereço e a c
 
 Guarde o token no Keychain ou no Keystore e envie nas demais chamadas: `Authorization: Bearer TOKEN`. Ele vale até o aparelho ser removido; depois disso a resposta é `401`.
 
-`GET /api/v1/info` não exige token → `{ "app": "transferir-arquivos", "api": 1, "name": "NOME-DO-PC" }`
+`GET /api/v1/info` não exige token → `{ "app": "transferir-arquivos", "api": 1 }`
 
 `DELETE /api/v1/session` desconecta o próprio aparelho.
 
